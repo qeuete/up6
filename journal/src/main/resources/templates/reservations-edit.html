@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Редактирование брони</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            padding: 30px;
+        }
+
+        .card {
+            width: 600px;
+            margin: auto;
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 6px 22px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        label {
+            margin-top: 15px;
+            display: block;
+            font-weight: bold;
+            color: #444;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            font-size: 15px;
+            border: 1px solid #c5c5c5;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2e7dff;
+            box-shadow: 0 0 4px rgba(46,125,255,0.4);
+        }
+
+        .btn-save {
+            margin-top: 25px;
+            width: 100%;
+            padding: 12px;
+            background: #2e7dff;
+            color: #fff;
+            border: none;
+            font-size: 17px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-save:hover {
+            background: #1a57c9;
+        }
+
+        .back {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            text-decoration: none;
+            color: #444;
+        }
+
+        .back:hover {
+            color: #000;
+        }
+    </style>
+</head>
+
+<body>
+<div class="card">
+    <h2>Редактирование брони</h2>
+
+    <form th:action="@{/reservations/edit/{id}(id=${reservation.id})}" method="post">
+
+        <input type="hidden" name="id" th:value="${reservation.id}">
+
+        <label for="client">Клиент</label>
+        <select id="client" name="clientId" required>
+            <option th:each="c : ${clients}"
+                    th:value="${c.id}"
+                    th:selected="${c.id == reservation.client.id}"
+                    th:text="${c.fullName}">
+            </option>
+        </select>
+
+        <label for="table">Стол</label>
+        <select id="table" name="tableId" required>
+            <option th:each="t : ${tables}"
+                    th:value="${t.id}"
+                    th:selected="${t.id == reservation.table.id}"
+                    th:text="${t.tableNumber + ' (мест: ' + t.seats + ')'}">
+            </option>
+        </select>
+
+        <label for="waiter">Официант</label>
+        <select id="waiter" name="waiterId" disabled>
+            <option th:each="w : ${waiters}"
+                    th:value="${w.id}"
+                    th:selected="${w.id == (reservation.table.waiter != null ? reservation.table.waiter.id : -1)}"
+                    th:text="${w.fullName}">
+            </option>
+        </select>
+
+        <label for="startTime">Начало</label>
+        <input type="datetime-local"
+               id="startTime"
+               name="startTime"
+               th:value="${#temporals.format(reservation.startTime, 'yyyy-MM-dd''T''HH:mm')}">
+
+        <label for="endTime">Конец</label>
+        <input type="datetime-local"
+               id="endTime"
+               name="endTime"
+               th:value="${#temporals.format(reservation.endTime, 'yyyy-MM-dd''T''HH:mm')}">
+
+        <label for="guestsCount">Гостей</label>
+        <input type="number" id="guestsCount" name="guestsCount" min="1" th:value="${reservation.guestsCount}">
+
+        <label for="status">Статус</label>
+        <select id="status" name="status">
+            <option value="BOOKED" th:selected="${reservation.status == 'BOOKED'}">BOOKED</option>
+            <option value="CANCELLED" th:selected="${reservation.status == 'CANCELLED'}">CANCELLED</option>
+            <option value="FINISHED" th:selected="${reservation.status == 'FINISHED'}">FINISHED</option>
+        </select>
+
+        <button class="btn-save" type="submit">Сохранить</button>
+    </form>
+
+    <a class="back" href="/reservations">← Назад</a>
+</div>
+</body>
+</html>

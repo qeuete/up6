@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Столы</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f4f4f4;
+        }
+        .container {
+            width: 900px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background: #f0f0f0;
+        }
+        input, select {
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid #aaa;
+        }
+        .btn {
+            padding: 6px 12px;
+            background: #2e7dff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background: #1a57c9;
+        }
+        .actions form, .actions a {
+            display: inline-block;
+            margin-right: 6px;
+        }
+        .pagination {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="pagination">
+        <a th:if="${page > 0}" th:href="@{|/tables?page=${page-1}|}">← Назад</a>
+        <span>Страница <strong th:text="${page+1}"></strong> из <strong th:text="${totalPages}"></strong></span>
+        <a th:if="${page < totalPages-1}" th:href="@{|/tables?page=${page+1}|}">Вперед →</a>
+    </div>
+
+    <div>
+        <a th:if="${!showDeleted}" th:href="@{|/tables?showDeleted=true|}">Показать удалённые</a>
+        <a th:if="${showDeleted}" th:href="@{|/tables|}">Показать активные</a>
+    </div>
+
+    <h1>Столы</h1>
+
+    <form method="get" th:action="@{/tables}">
+        <input type="text" name="search" th:value="${search}" placeholder="Поиск по описанию">
+        <button class="btn" type="submit">Поиск</button>
+    </form>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Номер стола</th>
+            <th>Вместимость</th>
+            <th>Зал</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="t : ${tables}">
+            <td th:text="${t.id}"></td>
+
+            <td th:if="${editId != t.id}" th:text="${t.tableNumber}"></td>
+            <td th:if="${editId == t.id}">
+                <input form="updateForm" type="text" name="tableNumber" th:value="${t.tableNumber}">
+            </td>
+
+            <td th:if="${editId != t.id}" th:text="${t.seats}"></td>
+            <td th:if="${editId == t.id}">
+                <input form="updateForm" type="number" name="seats" th:value="${t.seats}">
+            </td>
+
+            <td th:if="${editId != t.id}" th:text="${t.hall != null ? t.hall.name : '-'}"></td>
+            <td th:if="${editId == t.id}">
+                <select form="updateForm" name="hallId">
+                    <option value="">Без зала</option>
+                    <option th:each="h : ${halls}" th:value="${h.id}" th:selected="${t.hall != null and t.hall.id == h.id}" th:text="${h.name}"></option>
+                </select>
+            </td>
+
+            <td class="actions">
+                <div th:if="${editId != t.id}">
+                    <a class="btn" th:href="@{|/tables?editId=${t.id}|}">Редактировать</a>
+
+                    <form th:if="${!t.deleted}" method="post" th:action="@{/tables/delete-logical}">
+                        <input type="hidden" name="id" th:value="${t.id}">
+                        <button class="btn" type="submit">Удалить логически</button>
+                    </form>
+
+                    <form th:if="${t.deleted}" method="post" th:action="@{/tables/restore}">
+                        <input type="hidden" name="id" th:value="${t.id}">
+                        <button class="btn" type="submit">Восстановить</button>
+                    </form>
+
+                    <form method="post" th:action="@{/tables/delete}">
+                        <input type="hidden" name="id" th:value="${t.id}">
+                        <button class="btn" type="submit">Удалить физически</button>
+                    </form>
+                </div>
+
+                <div th:if="${editId == t.id}">
+                    <form id="updateForm" method="post" th:action="@{/tables/update}">
+                        <input type="hidden" name="id" th:value="${t.id}">
+                        <button class="btn" type="submit">Сохранить</button>
+                    </form>
+
+                    <a class="btn" th:href="@{/tables}">Отмена</a>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h3>Добавить стол</h3>
+    <form method="post" th:action="@{/tables/add}">
+        <input type="text" name="tableNumber" placeholder="Номер стола">
+        <input type="number" name="seats" placeholder="Мест">
+
+        <select name="hallId">
+            <option value="">Без зала</option>
+            <option th:each="h : ${halls}" th:value="${h.id}" th:text="${h.name}"></option>
+        </select>
+
+        <button class="btn" type="submit">Добавить</button>
+    </form>
+
+</div>
+</body>
+</html>

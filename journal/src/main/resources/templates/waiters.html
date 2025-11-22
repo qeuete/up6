@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Официанты</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f4f4f4;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background: #f0f0f0;
+        }
+        .btn {
+            padding: 6px 12px;
+            background: #2e7dff;
+            border: none;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .btn:hover { background: #1a57c9; }
+        .btn-danger { background: #d9534f; }
+        .btn-danger:hover { background: #b52b27; }
+        .btn-warning { background: #f0ad4e; }
+        .btn-warning:hover { background: #d4881e; }
+        .btn-success { background: #5cb85c; }
+        .btn-success:hover { background: #3d8b3d; }
+        .toggle-link {
+            display: inline-block;
+            margin-bottom: 15px;
+            color: #2e7dff;
+            text-decoration: none;
+            font-size: 15px;
+        }
+        .toggle-link:hover { text-decoration: underline; }
+        input[type=text] {
+            width: 100%;
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid #aaa;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <a class="toggle-link" th:if="${!showDeleted}" th:href="@{/waiters(showDeleted=true)}">Показать удалённых</a>
+    <a class="toggle-link" th:if="${showDeleted}" th:href="@{/waiters(showDeleted=false)}">Скрыть удалённых</a>
+
+    <h2 th:if="${!showDeleted}">Активные официанты</h2>
+    <h2 th:if="${showDeleted}">Удалённые официанты</h2>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>ФИО</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="w : ${waiters}" th:id="'row-' + ${w.id}">
+            <td th:text="${w.id}"></td>
+            <td th:text="${w.fullName}"></td>
+
+            <td th:if="${!showDeleted}">
+                <button type="button" class="btn" th:onclick="'editRow(' + ${w.id} + ')'">Редактировать</button>
+
+                <form method="post" th:action="@{/waiters/delete-logical}" style="display:inline;">
+                    <input type="hidden" name="id" th:value="${w.id}">
+                    <button class="btn btn-warning" type="submit">Удалить логически</button>
+                </form>
+
+                <form method="post" th:action="@{/waiters/delete}" style="display:inline;">
+                    <input type="hidden" name="id" th:value="${w.id}">
+                    <button class="btn btn-danger" type="submit">Удалить физически</button>
+                </form>
+            </td>
+
+            <td th:if="${showDeleted}">
+                <form method="post" th:action="@{/waiters/restore}">
+                    <input type="hidden" name="id" th:value="${w.id}">
+                    <button class="btn btn-success" type="submit">Восстановить</button>
+                </form>
+            </td>
+        </tr>
+
+        <!-- РЕДАКТИРОВАНИЕ -->
+        <tr th:each="w : ${waiters}" th:id="'edit-' + ${w.id}" style="display:none;">
+            <form method="post" th:action="@{/waiters/update}">
+                <td th:text="${w.id}">
+                    <input type="hidden" name="id" th:value="${w.id}">
+                </td>
+                <td>
+                    <input type="text" name="fullName" th:value="${w.fullName}">
+                </td>
+                <td>
+                    <button class="btn" type="submit">Сохранить</button>
+                    <button type="button" class="btn btn-warning" th:onclick="'cancelEdit(' + ${w.id} + ')'">Отмена</button>
+                </td>
+            </form>
+        </tr>
+
+        </tbody>
+    </table>
+
+    <h3 th:if="${!showDeleted}">Добавить официанта</h3>
+    <form th:if="${!showDeleted}" method="post" th:action="@{/waiters/add}">
+        <input type="text" name="fullName" placeholder="ФИО">
+        <button class="btn btn-success" type="submit">Добавить</button>
+    </form>
+
+</div>
+
+<script>
+    function editRow(id) {
+        document.getElementById("row-" + id).style.display = "none";
+        document.getElementById("edit-" + id).style.display = "table-row";
+    }
+    function cancelEdit(id) {
+        document.getElementById("edit-" + id).style.display = "none";
+        document.getElementById("row-" + id).style.display = "table-row";
+    }
+</script>
+
+</body>
+</html>

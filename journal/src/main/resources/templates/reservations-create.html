@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Создание брони</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            padding: 30px;
+        }
+
+        .card {
+            width: 600px;
+            margin: auto;
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 6px 22px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            text-align: center;
+            color: #333;
+        }
+
+        label {
+            font-weight: bold;
+            margin-top: 15px;
+            display: block;
+            color: #444;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #c5c5c5;
+            border-radius: 8px;
+            font-size: 15px;
+            background: #fafafa;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2e7dff;
+            box-shadow: 0 0 4px rgba(46,125,255,0.4);
+        }
+
+        .btn-submit {
+            margin-top: 25px;
+            width: 100%;
+            padding: 12px;
+            background: #2e7dff;
+            border: none;
+            color: white;
+            font-size: 17px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: 0.2s;
+        }
+
+        .btn-submit:hover {
+            background: #1a57c9;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #444;
+        }
+
+        .back:hover {
+            color: #000;
+        }
+    </style>
+</head>
+
+<body>
+<div class="card">
+    <h2>Создание новой брони</h2>
+
+    <form th:action="@{/reservations/create}" method="post">
+
+        <label for="client">Клиент</label>
+        <select id="client" name="clientId" required>
+            <option value="" disabled selected>-- Выберите клиента --</option>
+            <option th:each="c : ${clients}" th:value="${c.id}" th:text="${c.fullName}"></option>
+        </select>
+
+
+        <label for="table">Стол</label>
+        <select id="table" name="tableId" required>
+            <option value="" disabled selected>-- Выберите стол --</option>
+            <option th:each="t : ${tables}" th:value="${t.id}" th:text="${t.tableNumber + ' (мест: ' + t.seats + ')'}"></option>
+        </select>
+
+
+        <label for="waiter">Официант</label>
+        <select id="waiter" name="waiterId" disabled>
+            <option>Будет выбран автоматически</option>
+        </select>
+
+
+        <label for="startTime">Начало</label>
+        <input type="datetime-local" id="startTime" name="startTime" required>
+
+
+        <label for="endTime">Конец</label>
+        <input type="datetime-local" id="endTime" name="endTime" required>
+
+
+        <label for="guestsCount">Гостей</label>
+        <input type="number" id="guestsCount" name="guestsCount" min="1" required>
+
+
+        <label for="status">Статус</label>
+        <select id="status" name="status">
+            <option value="BOOKED">BOOKED</option>
+            <option value="CANCELLED">CANCELLED</option>
+            <option value="FINISHED">FINISHED</option>
+        </select>
+
+
+        <button class="btn-submit" type="submit">Создать</button>
+    </form>
+
+    <a class="back" href="/reservations">← Назад</a>
+</div>
+</body>
+</html>

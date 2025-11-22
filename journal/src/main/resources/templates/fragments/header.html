@@ -1,0 +1,23 @@
+<header class="main-header" xmlns:th="http://www.w3.org/1999/xhtml">
+    <nav>
+        <a href="/clients">Клиенты</a>
+        <a href="/halls">Залы</a>
+        <a href="/tables">Столы</a>
+        <a href="/reservations">Бронирование</a>
+        <a href="/waiters">Официанты</a>
+    </nav>
+
+    <div class="user-box">
+        <span>
+            Пользователь:
+            <b th:text="${#authentication.name}"></b>
+            |
+            Роль:
+            <b th:text="${#authentication.principal.authorities}"></b>
+        </span>
+
+        <form action="/logout" method="post">
+            <button type="submit">Выйти</button>
+        </form>
+    </div>
+</header>

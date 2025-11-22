@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Резервации</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        a, button {
+            background: #4a76a8;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        a:hover, button:hover {
+            background: #3b5c85;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background: #4a76a8;
+            color: white;
+            padding: 12px;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+
+        tr:hover {
+            background: #f1f1f1;
+        }
+
+        form {
+            display: inline-block;
+            margin: 2px;
+        }
+
+        .top-controls {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-controls">
+    <a href="/reservations/create">Создать новую резервацию</a>
+</div>
+
+<h1>Список резерваций</h1>
+
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Клиент</th>
+        <th>Стол</th>
+        <th>Начало</th>
+        <th>Конец</th>
+        <th>Гостей</th>
+        <th>Статус</th>
+        <th>Действия</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="r : ${reservations}">
+        <td th:text="${r.id}"></td>
+        <td th:text="${r.client.fullName}"></td>
+        <td th:text="${r.table.tableNumber}"></td>
+
+        <td th:text="${r.startTime}"></td>
+        <td th:text="${r.endTime}"></td>
+
+        <td th:text="${r.guestsCount}"></td>
+        <td th:text="${r.status}"></td>
+
+        <td>
+            <a th:href="@{/reservations/edit/{id}(id=${r.id})}">Изменить</a>
+
+            <form method="post" th:action="@{/reservations/delete-logical}">
+                <input type="hidden" name="id" th:value="${r.id}">
+                <button type="submit">Удалить логически</button>
+            </form>
+
+            <form method="post" th:action="@{/reservations/delete}">
+                <input type="hidden" name="id" th:value="${r.id}">
+                <button type="submit">Удалить физически</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

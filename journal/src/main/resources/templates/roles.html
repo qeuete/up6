@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Роли</title>
+    <style>
+        body { font-family: Arial; padding:20px; background:#f4f4f4; }
+        .container { max-width:900px; margin:auto; background:white; padding:20px; border-radius:10px; }
+        table { width:100%; border-collapse:collapse; margin-top:20px; }
+        th,td { border:1px solid #ddd; padding:10px; }
+        th { background:#eee; }
+        .btn { padding:6px 12px; border-radius:6px; background:#2e7dff; color:white; border:none; cursor:pointer; }
+        .btn:hover{ background:#1a57c9; }
+        .btn-danger{ background:#d9534f; }
+        .btn-warning{ background:#f0ad4e; }
+        .btn-success{ background:#5cb85c; }
+        .toggle-link{ color:#2e7dff; text-decoration:none; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <a class="toggle-link" th:if="${!showDeleted}" th:href="@{/roles(showDeleted=true)}">Показать удалённые</a>
+    <a class="toggle-link" th:if="${showDeleted}" th:href="@{/roles(showDeleted=false)}">Скрыть удалённые</a>
+
+    <h2 th:if="${!showDeleted}">Активные роли</h2>
+    <h2 th:if="${showDeleted}">Удалённые роли</h2>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Название роли</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="r : ${roles}" th:id="'row-' + ${r.id}">
+            <td th:text="${r.id}"></td>
+            <td th:text="${r.name}"></td>
+
+            <td th:if="${!showDeleted}">
+                <button type="button" class="btn" th:onclick="'editRow(' + ${r.id} + ')'">Редактировать</button>
+
+                <form method="post" th:action="@{/roles/delete-logical}" style="display:inline;">
+                    <input type="hidden" name="id" th:value="${r.id}">
+                    <button class="btn btn-warning" type="submit">Удалить логически</button>
+                </form>
+
+                <form method="post" th:action="@{/roles/delete}" style="display:inline;">
+                    <input type="hidden" name="id" th:value="${r.id}">
+                    <button class="btn btn-danger" type="submit">Удалить физически</button>
+                </form>
+            </td>
+
+            <td th:if="${showDeleted}">
+                <form method="post" th:action="@{/roles/restore}">
+                    <input type="hidden" name="id" th:value="${r.id}">
+                    <button class="btn btn-success" type="submit">Восстановить</button>
+                </form>
+            </td>
+        </tr>
+
+        <!-- EDIT FORM -->
+        <tr th:each="r : ${roles}" th:id="'edit-' + ${r.id}" style="display:none;">
+            <form method="post" th:action="@{/roles/update}">
+                <td th:text="${r.id}">
+                    <input type="hidden" name="id" th:value="${r.id}">
+                </td>
+                <td>
+                    <input type="text" name="name" th:value="${r.name}">
+                </td>
+                <td>
+                    <button class="btn" type="submit">Сохранить</button>
+                    <button class="btn btn-warning" type="button" th:onclick="'cancelEdit(' + ${r.id} + ')'">Отмена</button>
+                </td>
+            </form>
+        </tr>
+
+        </tbody>
+    </table>
+
+    <h3 th:if="${!showDeleted}">Добавить роль</h3>
+    <form th:if="${!showDeleted}" method="post" th:action="@{/roles/add}">
+        <input type="text" name="name" placeholder="Название роли">
+        <button class="btn btn-success" type="submit">Добавить</button>
+    </form>
+
+</div>
+
+<script>
+    function editRow(id) {
+        document.getElementById("row-" + id).style.display = "none";
+        document.getElementById("edit-" + id).style.display = "table-row";
+    }
+    function cancelEdit(id) {
+        document.getElementById("edit-" + id).style.display = "none";
+        document.getElementById("row-" + id).style.display = "table-row";
+    }
+</script>
+
+</body>
+</html>
